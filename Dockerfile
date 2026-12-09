@@ -13,16 +13,21 @@ ENV NVIDIA_DRIVER_CAPABILITIES=all \
 # libegl1, libgles2 y libgl1 (libglvnd): la imagen nvidia/cuda no las trae y sin ellas ANGLE gl-egl
 # no carga el EGL de NVIDIA → «SIN WEBGL» en cualquier driver (prueba de Vast del 09/12/2026).
 # libvulkan1: por si algún host necesita CHROME_ANGLE=vulkan. sysstat: mpstat para medir CPU.
+# rsync: el VPS sincroniza solo lo que cambia del canal y trae de vuelta qc/ y out/ (trabajos de render_turno, imagen :2).
+# Versiones FIJAS de Chrome y ffmpeg: todas las GPU tienen que dar el mismo resultado, porque los arreglos por tramos
+# empalman fotogramas nuevos con los de un render anterior. Para cambiarlas, nueva etiqueta de imagen y prueba de igualdad.
+ARG CHROME_VERSION=159.0.8154.58-1
+ARG FFMPEG_BUILD=autobuild-2026-12-09-12-43/ffmpeg-N-129746-g840e827cc0-linux64-gpl
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
       wget curl gnupg ca-certificates xz-utils python3 python3-numpy fonts-dejavu-core \
-      libegl1 libgles2 libgl1 libvulkan1 sysstat procps \
- && wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
+      libegl1 libgles2 libgl1 libvulkan1 sysstat procps rsync \
+ && wget -q -O /tmp/chrome.deb https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}_amd64.deb \
  && apt-get install -y -qq /tmp/chrome.deb && rm /tmp/chrome.deb \
  && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && apt-get install -y -qq nodejs \
- && wget -q -O /tmp/ff.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz \
- && tar -xJf /tmp/ff.tar.xz -C /opt && rm /tmp/ff.tar.xz \
- && ln -sf /opt/ffmpeg-master-latest-linux64-gpl/bin/ffmpeg /usr/local/bin/ffmpeg \
- && ln -sf /opt/ffmpeg-master-latest-linux64-gpl/bin/ffprobe /usr/local/bin/ffprobe \
+ && wget -q -O /tmp/ff.tar.xz https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/${FFMPEG_BUILD}.tar.xz \
+ && mkdir -p /opt/ffmpeg && tar -xJf /tmp/ff.tar.xz -C /opt/ffmpeg --strip-components=1 && rm /tmp/ff.tar.xz \
+ && ln -sf /opt/ffmpeg/bin/ffmpeg /usr/local/bin/ffmpeg \
+ && ln -sf /opt/ffmpeg/bin/ffprobe /usr/local/bin/ffprobe \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Dependencias comunes de los canales (mismas versiones que su package-lock.json)

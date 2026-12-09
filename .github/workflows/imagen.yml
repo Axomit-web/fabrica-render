@@ -24,5 +24,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/axomit-web/fabrica-render:1
+            ghcr.io/axomit-web/fabrica-render:2
             ghcr.io/axomit-web/fabrica-render:latest
