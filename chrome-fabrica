@@ -1,0 +1,4 @@
+#!/bin/sh
+# Lanzador de Chrome para la imagen de render: añade --no-sandbox porque dentro de un contenedor Docker
+# el sandbox de Chrome no puede crear sus namespaces. Chrome corre igualmente con el usuario "render".
+exec /usr/bin/google-chrome --no-sandbox "$@"

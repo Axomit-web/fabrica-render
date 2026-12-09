@@ -1,0 +1,10 @@
+{
+  "name": "fabrica-render",
+  "private": true,
+  "type": "module",
+  "description": "Dependencias comunes de los canales para la imagen de render (mismas versiones que el package-lock.json de los canales).",
+  "dependencies": {
+    "three": "0.170.0",
+    "puppeteer-core": "24.43.1"
+  }
+}
